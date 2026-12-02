@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Baby's First Year</title>
+<meta name="description" content="Week-by-week movement and thinking play for a baby's first year, with daily ticks, a milestone log and notes.">
+<meta name="theme-color" content="#2b2140">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Baby Year">
+<link rel="stylesheet" href="lib/nunito.css">
+<script>
+/* Font: use the copy in lib/ if it is there, otherwise fall back to Google Fonts (CDN). */
+fetch("lib/Nunito-VariableFont_wght.ttf",{method:"HEAD"}).then(function(r){if(!r.ok)throw 0}).catch(function(){
+  var l=document.createElement("link");l.rel="stylesheet";
+  l.href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap";
+  document.head.appendChild(l);
+});
+</script>
+<style>
+/* Base reset (was supplied by claude.ai) */
+:root{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+[hidden]{display:none!important}
+img{max-width:100%}
+
+/* VOICE everyday, tender but practical
+   IDEA a baby record book: a year of weeks you colour in as you go
+   PICTURE the 52-week ribbon, each week a cell filling with the days' ticks (coral = movement, aqua = thinking)
+   COLOUR night-plum band, white ground, coral + aqua working colours, marigold accent for milestones
+   TYPE Nunito 900 display + Nunito text
+   LAYOUT laptop: title + stats over the full-width ribbon, tabs, then two activity cards side by side; phone: ribbon 4x13 small cells, cards stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16121f);--ink:light-dark(#231b33,#f1ecf7);--soft:light-dark(#6c6380,#b3aac4);--line:light-dark(#e7e2ee,#2f2840);--panel:light-dark(#faf8fc,#1e1929);--band:light-dark(#2b2140,#0f0c16);--bandink:#f6f1ff;--cell:light-dark(#3b2f55,#241d33);--p:#ff6b57;--c:#2fbfae;--m:#ffc23c}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:28px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:22px}
+h1{font-weight:900;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:#cfc4e6;margin:6px 0 0;font-size:16px}
+.stats{display:flex;gap:24px;flex-wrap:wrap}
+.stat b{display:block;font-size:28px;font-weight:900;line-height:1}
+.stat span{font-size:13px;color:#cfc4e6}
+.ribbon{display:grid;grid-template-columns:auto repeat(13,minmax(0,1fr));gap:6px;align-items:center}
+.rl{font-size:13px;color:#cfc4e6;padding-right:6px;white-space:nowrap}
+.cell{position:relative;aspect-ratio:1;border:0;border-radius:8px;background:var(--cell);cursor:pointer;overflow:hidden;padding:0;color:#fff;font:800 13px Nunito,sans-serif}
+.cell i{position:absolute;left:0;bottom:0;width:50%;background:var(--p)}
+.cell i+i{left:50%;background:var(--c)}
+.cell span{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.cell.sel{outline:2px solid #fff;outline-offset:2px}
+.cell.win{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--m) 55%,transparent)}
+.cell.now{box-shadow:inset 0 0 0 3px var(--m);background:color-mix(in srgb,var(--m) 30%,var(--cell))}
+.cell.now span::after{content:"Now";display:block;font-size:10px;color:var(--m);text-shadow:none}
+.cell.past span{opacity:.75}
+.born{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;background:rgba(255,255,255,.07);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+.born label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#cfc4e6;font-weight:700}
+.born input,.born select{font:16px Nunito,sans-serif;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#1b1528;color:#fff;padding:8px 10px;min-height:44px;color-scheme:dark}
+.born .age{flex:1 1 220px;min-width:0}
+.born .age b{display:block;font-size:20px;font-weight:900;color:var(--m);line-height:1.2}
+.born .age span{font-size:14px;color:#e6defa}
+.btnm{border:0;background:var(--m);color:#231b33;font:800 15px Nunito,sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.badge{display:inline-block;background:var(--m);color:#231b33;font-weight:800;font-size:13px;border-radius:6px;padding:1px 8px;margin-left:8px;vertical-align:3px}
+.day.today{border-color:var(--m);color:var(--ink)}
+.cell.note::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--m);z-index:2}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#cfc4e6;margin-top:14px}
+.key em{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5}
+.tabs button{border:0;background:none;color:var(--soft);font:800 15px Nunito,sans-serif;padding:14px 14px 12px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--m)}
+main{padding-block:24px 64px}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.wk h2{font-size:clamp(26px,3.4vw,34px);font-weight:900;margin:0;letter-spacing:-.02em;line-height:1.1}
+.wk p{margin:2px 0 0;color:var(--soft)}
+.nav{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:800 15px Nunito,sans-serif;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--panel);display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;font-size:13px;font-weight:800;color:var(--soft)}
+.card h3 em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.focus{font-size:22px;font-weight:900;line-height:1.2;margin:0}
+.card p{margin:0}
+.why{color:var(--soft);font-size:15px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:auto;padding-top:8px}
+.day{font-size:15px!important;border:2px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;cursor:pointer;font:800 13px Nunito,sans-serif;color:var(--soft)}
+.day[aria-pressed=true]{color:#fff;border-color:transparent}
+.pc .day[aria-pressed=true]{background:var(--p)}
+.cc .day[aria-pressed=true]{background:var(--c)}
+.dl{font-size:13px;color:var(--soft)}
+label.nl{display:block;font-weight:800;margin:22px 0 6px}
+textarea,input{font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:96px;resize:vertical}
+.msg{font-size:13px;color:var(--soft);margin-top:6px;min-height:1.2em}
+.mlist{display:grid;gap:14px}
+.mw{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel)}
+.mw.now{border-color:var(--m);box-shadow:0 0 0 2px color-mix(in srgb,var(--m) 40%,transparent)}
+.mw h3{margin:0 0 8px;font-size:18px;font-weight:900;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mw h3 small{font-size:13px;color:var(--soft);font-weight:600}
+.mi{display:grid;grid-template-columns:auto minmax(0,1fr) 10.5em;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.mi input[type=checkbox]{width:22px;height:22px;accent-color:var(--m)}
+.mi input[type=date]{padding:6px 8px;font-size:15px}
+.tag{font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;margin-right:6px;color:#231b33}
+.tM{background:var(--p)}.tC{background:var(--c)}.tT{background:var(--m)}
+.mbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 18px}
+.mbar i{display:block;height:100%;background:var(--m)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft)}
+td input{padding:6px 8px;font-size:15px}
+.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.guide section{border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.guide h3{margin:0 0 8px;font-size:20px;font-weight:900}
+.guide ul{margin:0;padding-left:20px}
+.guide li{margin:4px 0}
+details{border:1px solid var(--line);border-radius:16px;padding:14px 20px;margin-top:18px}
+summary{font-weight:900;cursor:pointer}
+a{color:var(--c)}
+.status{font-size:13px;color:#cfc4e6;margin-top:10px;min-height:1.2em}
+@media(max-width:760px){.cards,.guide{grid-template-columns:minmax(0,1fr)}.ribbon{gap:3px}.cell{border-radius:5px;font-size:10px}.rl{font-size:11px;padding-right:2px}.cell.now span::after{display:none}}
+@media(max-width:600px){.mi{grid-template-columns:auto minmax(0,1fr)}.mi input[type=date]{grid-column:2}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;align-items:center}.stack td::before{content:attr(data-l);font-size:13px;color:var(--soft);white-space:nowrap}.stack td input{max-width:60%}}
+@media(prefers-reduced-motion:no-preference){.cell i{transition:height .3s}}
+</style>
+</head>
+<body>
+<header class="top gut"><div class="wrap">
+  <div class="head">
+    <div><h1>Baby's First Year</h1><p class="sub">Daily movement and thinking play, week by week, from birth to 12 months.</p></div>
+    <div class="stats">
+      <div class="stat"><b id="sDays">0</b><span>activity days ticked</span></div>
+      <div class="stat"><b id="sMs">0</b><span>milestones logged</span></div>
+      <div class="stat"><b id="sWk">–</b><span>week now</span></div>
+    </div>
+  </div>
+  <form class="born" id="bornF">
+    <label for="bDate">Date of birth<input type="date" id="bDate"></label>
+    <label for="bEarly">Weeks born early<select id="bEarly"></select></label>
+    <div class="age" id="bAge"><b>Add your baby's birth date</b><span>The app will highlight the week to be doing now.</span></div>
+    <button type="button" class="btnm" id="toNow" hidden>Go to this week</button>
+  </form>
+  <div class="ribbon" id="ribbon" aria-label="52 weeks"></div>
+  <div class="key"><span><em style="background:var(--p)"></em>Physical days ticked</span><span><em style="background:var(--c)"></em>Cognitive days ticked</span><span><em style="background:var(--m);border-radius:50%"></em>Has a note</span><span><em style="box-shadow:inset 0 0 0 2px var(--m)"></em>Now, and this milestone window</span></div>
+  <div class="status" id="status"></div>
+</div></header>
+
+<nav class="tabs gut" role="tablist">
+  <button role="tab" data-t="week" aria-selected="true">This week</button>
+  <button role="tab" data-t="ms" aria-selected="false">Milestones</button>
+  <button role="tab" data-t="notes" aria-selected="false">Notes and checks</button>
+  <button role="tab" data-t="guide" aria-selected="false">Guide</button>
+</nav>
+
+<main class="gut"><div class="wrap">
+  <section id="v-week">
+    <div class="wk"><div><h2 id="wTitle">Week 1</h2><p id="wSub"></p></div>
+      <div class="nav"><button class="btn" id="prev">Previous</button><button class="btn" id="next">Next</button></div></div>
+    <div class="cards">
+      <article class="card pc"><h3><em style="background:var(--p)"></em>Physical</h3><p class="focus" id="pF"></p><p id="pA"></p><p class="why" id="pW"></p><div class="dl">Tick each day you did it (days 1 to 7)</div><div class="days" id="pD"></div></article>
+      <article class="card cc"><h3><em style="background:var(--c)"></em>Cognitive</h3><p class="focus" id="cF"></p><p id="cA"></p><p class="why" id="cW"></p><div class="dl">Tick each day you did it (days 1 to 7)</div><div class="days" id="cD"></div></article>
+    </div>
+    <label class="nl" for="wNote">Notes for this week</label>
+    <textarea id="wNote" placeholder="First times, favourite games, anything to ask the nurse"></textarea>
+    <div class="msg" id="wMsg"></div>
+  </section>
+
+  <section id="v-ms" hidden>
+    <div class="wk"><div><h2>Milestone log</h2><p>Tick a skill when you see it and record the date. Windows are typical, not deadlines.</p></div></div>
+    <div class="mbar"><i id="mBar" style="width:0"></i></div>
+    <div class="mlist" id="mList"></div>
+  </section>
+
+  <section id="v-notes" hidden>
+    <div class="wk"><div><h2>Health check log</h2><p>NSW Blue Book schedule; some states add a 4-month check.</p></div></div>
+    <div class="scroll"><table class="stack" id="chk"><thead><tr><th>Check</th><th>Date</th><th>Weight</th><th>Length</th><th>Head</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+    <div class="msg" id="cMsg"></div>
+    <h2 style="font-size:26px;font-weight:900;margin:28px 0 8px">All weekly notes</h2>
+    <div id="allNotes"></div>
+  </section>
+
+  <section id="v-guide" hidden>
+    <div class="guide">
+      <section><h3>Daily targets (Australia)</h3><ul>
+        <li>Tummy time: at least 30 minutes a day, spread out, until crawling</li>
+        <li>Active floor play several times a day; more is better</li>
+        <li>No more than 1 hour at a time in a pram, car seat or high chair</li>
+        <li>No screens</li>
+        <li>Sleep: 14 to 17 hours (0 to 3 months), 12 to 16 hours (4 to 11 months)</li></ul></section>
+      <section><h3>Safety on every page</h3><ul>
+        <li>Back to sleep, tummy to play, always supervised</li>
+        <li>Clear the floor of small objects, cords and tip-over risks</li>
+        <li>Stop when your baby turns away, arches, fusses or yawns</li>
+        <li>Support head and neck until head control is firm (about 4 months)</li></ul></section>
+      <section><h3>Reading the weeks</h3><ul>
+        <li>Weeks are a guide; milestone evidence is in months and ranges are wide</li>
+        <li>Born before 37 weeks? Use corrected age until about 2 years</li>
+        <li>Match activities to what your baby can do today</li>
+        <li>Repetition beats variety; every activity is a serve-and-return moment</li></ul></section>
+      <section><h3>Talk to your GP or nurse if your baby</h3><ul>
+        <li>Loses a skill they used to have</li>
+        <li>Doesn't react to loud sounds, or turn to voices by about 4 months</li>
+        <li>Doesn't follow faces by about 3 months, or isn't smiling at people</li>
+        <li>Is very stiff or floppy, or fists stay tight after 3 months</li>
+        <li>Uses one side much more, or prefers one hand before 12 months</li>
+        <li>Isn't sitting alone by about 9 months</li>
+        <li>Isn't babbling, responding to name or gesturing by 9 to 12 months</li>
+        <li>Isn't pulling to stand or moving about in any way by 12 months</li></ul></section>
+    </div>
+    <details><summary>CDC checkpoints (75% of babies do these by this age)</summary><div class="scroll"><table class="stack"><thead><tr><th>Age</th><th>Movement</th><th>Communication and social</th><th>Thinking</th></tr></thead><tbody id="cdc"></tbody></table></div></details>
+    <details><summary>Sources</summary><ul>
+      <li><a href="https://www.health.gov.au/topics/physical-activity-and-exercise/physical-activity-and-exercise-guidelines-for-all-australians/for-infants-toddlers-and-preschoolers-birth-to-5-years">Australian 24-hour movement guidelines</a></li>
+      <li><a href="https://rednose.org.au/safe-sleep-and-safer-pregnancy/pregnancy-to-birth/six-safe-sleep-recommendations/">Red Nose safe sleep</a></li>
+      <li><a href="https://raisingchildren.net.au/newborns/play-learning/play-ideas/tummy-time">Raising Children Network: tummy time</a></li>
+      <li><a href="https://www.allergy.org.au/patients/allergy-prevention/ascia-how-to-introduce-solid-foods-to-babies">ASCIA: introducing solids</a></li>
+      <li><a href="https://www.cdc.gov/act-early/milestones/index.html">CDC milestone checklists</a></li>
+      <li><a href="https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/motor-development-milestones/who-motor-development-study-windows-of-achievement-for-six-gross-motor-development-milestones.pdf?sfvrsn=3425c1dc_0">WHO Motor Development Study, 2006</a></li>
+      <li><a href="https://developingchild.harvard.edu/science/key-concepts/serve-and-return/">Harvard: serve and return</a></li>
+      <li>Help: your GP, child and family health nurse, Pregnancy Birth and Baby 1800 882 436, emergency 000</li></ul></details>
+  </section>
+</div></main>
+
+<script>
+{
+const P=[
+["Getting comfortable on the tummy","Chest-to-chest tummy time while you recline at about 45°, 1–2 minutes, 2–3 times a day. Unwrapped kicking on the change mat for 1–2 minutes at each nappy change.","Your body is the gentlest surface for early tummy time. Free kicking lets your baby feel their own limbs move."],
+["Turning the head both ways","Tummy time on your chest or across your lap, 2–3 minutes, 3 times a day. Alternate which side you stand on at the cot and change table.","Newborns prefer one side. Evening out head turning builds even neck strength and lowers the risk of a flat spot."],
+["First floor tummy time","On a firm mat with a rolled hand towel under the chest and armpits, 2–3 minutes, 3–4 times a day. Get down at eye level and talk.","The towel makes lifting the head easier. Your face is the most motivating thing to look at."],
+["Head lifting and turning","Floor tummy time 3–4 minutes, 4 times a day (10–15 minutes total). Move a black-and-white card or your face side to side about 25 cm away.","Following an object makes your baby lift and turn the head, working both sides of the neck."],
+["Pushing with the legs","During back play, hold your palms against the feet and let your baby push. Short upright carries on your shoulder, hand behind the head.","Pushing builds leg strength. Upright carrying practises holding the head against gravity."],
+["Longer tummy sessions","Tummy time 4–5 minutes, 4–5 times a day (15–20 minutes total). Try the football hold: face-down along your forearm, hand under the chest.","Your baby should now lift the head briefly. The football hold is tummy time on the move and calms many unsettled babies."],
+["Hands opening and grasping","Stroke the back of the hand to open the fingers. Place a light rattle in the palm. Bring both hands together at the chest during cuddles.","The grasp reflex fades as voluntary grasp develops. Hands meeting in the middle is a building block for reaching."],
+["Mini push-ups","Tummy time with elbows under the shoulders, 5 minutes, 5 times a day. A toy or mirror in front keeps the head up.","By 2 months most babies hold the head up on the tummy (CDC). Forearm weight-bearing builds shoulder stability."],
+["Reaching 30 minutes a day","Tummy time to a total of 30 minutes or more across the day. Back play under a baby gym, toys 20–30 cm above the chest.","30 minutes is the Australian minimum for non-mobile babies. Dangling toys invite swiping, the first step to reaching."],
+["Kicking with purpose","Kick mat or soft toy at the feet during back play, 5–10 minutes twice a day. Supported lap sitting, hands at hips and chest, 1–2 minutes.","When a kick makes something happen, babies learn cause and effect. Brief supported sitting works trunk and neck."],
+["Reaching from the tummy","During tummy time, place a toy in front of one hand to tempt a weight shift. Supervised side-lying with a rolled towel behind, 2–3 minutes each side.","Shifting weight to one arm leads to rolling and crawling. Side-lying brings the hands together."],
+["Rolling practice","On the back, gently cross one leg over the other and let your baby finish the turn onto the side. 3–4 each side, twice a day.","Guided rolling teaches the trunk twist babies use to roll, usually from 4–6 months."],
+["Steady head upright","Hold your baby upright facing you and tilt gently side to side so they keep the head straight. Keep 30+ minutes tummy time daily.","By 4 months most babies hold the head steady when held (CDC). This is the foundation for sitting."],
+["Reaching with both hands","Hold a toy at chest height 20–25 cm away and wait for the reach. Offer left, right and centre. 5 minutes, 2–3 times a day.","Visually guided reaching emerges around 3–4 months. Offering from different sides trains both arms."],
+["Forearm strength","Floor tummy time without the towel, toys in a half circle. Encourage looking and reaching to each one.","Reaching while propped on one forearm builds the shoulder stability needed for crawling."],
+["Hands to knees and feet","On the back, lift the feet towards the hands and let your baby grab. Try sock rattles.","Reaching for the feet strengthens the tummy muscles and often comes before rolling."],
+["Rolling tummy to back","During tummy time, move a toy up and over one shoulder so your baby follows it. A gentle hand at the hip if needed. 3–4 each side.","Tummy-to-back usually comes first because the head leads and gravity helps."],
+["Straight-arm push-ups","Hold a toy about 25 cm off the floor so your baby pushes up to see it. Play airplane on your shins.","Pushing up on straight arms is a 6-month CDC milestone and builds strength for crawling."],
+["Supported sitting","Sit your baby between your legs or in a U-shaped pillow, supervised, toys in front. 3–5 minutes, 2–3 times a day.","Supported sitting trains balance. Time in seats counts toward the 1-hour limit, so keep it short."],
+["Rolling back to tummy","On the back, place a toy just out of reach to one side. Wait for the twist and reach. Help by bending the top knee over.","Back-to-tummy needs more trunk strength and usually follows the other direction."],
+["Weight through the legs","Hold under the arms in standing on your lap or the floor and let your baby bounce. 1–2 minutes, a few times a day.","Babies enjoy taking weight on their legs now. It builds strength for standing later."],
+["Pivoting on the tummy","During tummy time, move a toy slowly in a circle so your baby turns to follow.","Pivoting is one of the first ways babies move themselves and prepares for crawling."],
+["Tripod sitting","Sit your baby leaning forward on the hands, you directly behind. Place a toy between the hands.","Leaning on hands to sit is a 6-month CDC milestone. WHO: sitting alone emerges between 3.8 and 9.2 months."],
+["Passing objects","Offer a toy to one hand, then a second toy to the same hand so your baby passes the first across or drops it.","Moving objects hand to hand needs both sides of the body to work together."],
+["Rolling to reach","Spread toys on a large mat so your baby must roll to reach them. More floor play time.","Rolling becomes a way to get around, not just a trick."],
+["Sitting to eat and play","Supported sitting in a safe high chair for solids, feet supported. Floor sitting play with toys in reach.","Start solids around 6 months, not before 4 (ASCIA). Sitting with support is a readiness sign."],
+["Sitting alone for longer","Floor sitting with a cushion ring behind, you within reach. Hand toys slightly to each side so your baby shifts and recovers.","Small reaches train the balance reactions that make sitting safe."],
+["Protective arms","While sitting, very gently tip a little to one side, then the other, so your baby puts a hand out. Slow and playful.","Sideways protective reactions develop around 6–8 months and prevent falls."],
+["Commando crawling","On the tummy, place a favourite toy just out of reach. Put your hands behind the soles so your baby can push off.","Many babies first move by pulling with the arms on the tummy."],
+["Getting onto hands and knees","Drape your baby over your leg or a firm rolled towel so hands and knees touch the floor. Let them rock.","Rocking on hands and knees builds strength and coordination for crawling."],
+["Raking and grasping","Soft finger foods at meals (steamed vegetable sticks, soft fruit). Toys of different shapes: rings, blocks, textured balls.","Raking food is a 9-month CDC milestone. Different shapes teach the hand to adjust its grip."],
+["Moving between positions","Help your baby move from side-lying up into sitting, pushing through one arm. 3–4 times each side.","Getting into sitting alone is a 9-month CDC milestone."],
+["Crawling forward","Short obstacle paths of cushions and pillows. Crawl alongside your baby. Plenty of floor time.","Uneven surfaces build strength, coordination and body awareness."],
+["Banging and clapping","Two blocks, or a wooden spoon and a pot. Show how to bang them, then take turns.","Banging two things together is a 9-month CDC milestone."],
+["Pulling to kneel","Toys on a low, stable surface like a couch cushion so your baby pulls up to kneel.","Kneeling sits between crawling and standing and strengthens the hips."],
+["Standing with help","Hold hips or trunk in standing at a low table with toys on top. 1–2 minutes, several times a day.","WHO median for standing with assistance is 7.4 months (range 4.8–11.4)."],
+["Early pincer grasp","Small soft food pieces (peas, banana) on the tray to pick up. Always supervise eating.","The thumb-and-finger grip develops between about 9 and 12 months."],
+["Tunnel and chase games","A tunnel of chairs or a cardboard box. Gentle 'I'm going to get you' crawling chase.","Tunnels and chase play motivate crawling and moving through space."],
+["Safe mobile play","Baby-proof: anchor furniture, gate stairs, cover sockets. 30+ minutes of free floor exploring daily.","A safe space is what lets a newly mobile baby practise freely."],
+["Pulling to stand","Sit your baby beside a sturdy couch with toys on the seat. Let them pull up through kneeling; show how to bend the knees to come down.","Getting down safely matters as much as getting up."],
+["Squatting from standing","While your baby stands at the couch, put a toy by the feet so they squat and stand back up.","Squat-to-stand builds leg strength and balance for walking."],
+["Cruising","Space toys along the couch so your baby steps sideways. Move them further apart over the week.","Walking holding furniture is a 12-month CDC milestone."],
+["Barefoot time","Stand, cruise and crawl barefoot on safe surfaces: grass, rugs, floorboards.","Bare feet give better grip and feedback while learning to balance."],
+["In and out","A container with large pegs or blocks. Show how to drop them in and tip them out.","Putting something in a container is a 12-month CDC milestone."],
+["Climbing","Crawl up and down 2–3 carpeted stairs or firm cushions with you right behind. Teach going down backwards, feet first.","Supervised practice is safer than a baby who discovers stairs alone."],
+["Pushing a stable toy","A weighted push toy or sturdy box to push, 5–10 minutes, several times a day.","Avoid sit-in walkers and jumpers: linked to injuries and can delay walking."],
+["Walking, both hands held","Hold both hands at shoulder height or lower while your baby steps.","WHO median for walking with assistance is 9 months. Low hands make your baby use their own balance."],
+["Open cup","Water in a small open cup at meals while you hold it; let your baby help.","Drinking from a held cup is a 12-month CDC milestone."],
+["Standing alone","At furniture, hand over a toy needing both hands so your baby lets go briefly. Count the seconds.","WHO median for standing alone is 10.8 months (range 6.9–16.9)."],
+["Stepping between","Two stable surfaces or two adults a short step apart. Widen the gap slowly.","Short gaps build confidence for independent steps."],
+["Pointing and fine fingers","Lift-the-flap board books. Poking games in play dough or holes in a box.","Isolating the pointer finger supports fine motor skill and pointing to communicate."],
+["Active outdoor play","Daily outdoor time on grass, sand or a playground: crawling, cruising, climbing. No screens.","WHO median for walking alone is 12 months (range 8.2–17.6). From 1 year the guideline is 3+ hours of activity a day."]];
+const C=[
+["Your face and voice","Hold your baby 20–30 cm from your face in quiet alert times and talk softly. Respond to crying promptly and calmly.","Newborns prefer faces. Reliable responses build secure attachment, the base for later learning."],
+["Narrating your day","Talk through nappy changes, baths and feeds: 'Now your arm goes in the sleeve.'","The words and conversational exchanges babies hear are linked to later language and brain development."],
+["High-contrast images","Black-and-white cards 20–30 cm away for 1–2 minutes in alert periods. Let your baby look away.","Newborn vision is blurry; strong contrast is easiest to see."],
+["Singing","Sing the same 2–3 songs every day, including at bedtime.","Babies recognise familiar melodies. Songs slow speech and help babies tune in to language."],
+["Tracking with the eyes","Slowly move your face or a bright toy side to side, 20–30 cm away. Pause in the middle.","'Watches you as you move' is a 2-month CDC milestone."],
+["Smiling back","Face-to-face time with big, slow smiles. When your baby smiles, smile and talk back straight away.","The social smile appears around 6–8 weeks. Returning it is serve and return."],
+["Parentese","Slow, sing-song, higher-pitched talk with stretched vowels, face to face, several minutes a few times a day.","In a 2020 study, babies of parents coached in parentese babbled more and said nearly twice as many words at 18 months."],
+["Turn-taking with sounds","When your baby coos, copy the sound, pause and wait for a reply. Repeat.","Conversational turns, not just words heard, are linked to stronger language-area brain activity."],
+["Reading aloud","A short book aloud for 5 minutes a day, pointing at pictures and faces.","Reading from birth builds shared attention and richer vocabulary than everyday talk."],
+["Cause and effect","Tie a soft ribbon loosely from ankle to a baby-gym toy, supervised only, so kicking moves it. Remove it afterwards.","Rovee-Collier showed 2–3-month-olds learn that kicking moves a mobile and remember it for days."],
+["Sounds around the home","Shake a rattle gently out of sight to one side and wait for the turn. Name household sounds.","Turning towards sounds links hearing and looking; a 4-month CDC milestone."],
+["Mirror play","A baby-safe mirror in front during tummy time. Talk about the baby in the mirror.","Babies are drawn to faces, including their own reflection."],
+["Anticipation games","Repeated games like 'I'm going to get your tummy!' with a pause before the tickle.","Predictable games teach babies to anticipate, an early form of memory."],
+["Making your baby laugh","Silly sounds, gentle tickles, funny faces, tummy raspberries. Repeat what gets a chuckle.","Chuckling is a 4-month CDC milestone and shared laughter strengthens your bond."],
+["Mouthing to learn","Clean, safe toys of different textures: silicone, wood, fabric, crinkly.","Mouthing to explore is a 6-month CDC milestone; the mouth is a sensitive learning tool."],
+["Naming things","When your baby looks at something, name it: 'That's the dog. Woof!' Follow their gaze.","Naming what your baby already looks at (joint attention) speeds word learning."],
+["Babble conversations","Copy your baby's sound, then add a new one: 'ah… ba!' Pause and wait.","Taking turns making sounds is a 6-month CDC milestone."],
+["Hands as tools","Toys that respond: rattles, crinkle books, soft balls with bells.","Making sounds with their own actions teaches cause and effect."],
+["Reading together","Touch-and-feel books and baby-face books, 5–10 minutes daily. Let your baby hold and mouth the book.","Handling books is part of early literacy."],
+["Partly hidden toys","Cover half a favourite toy with a cloth and see if your baby reaches for it.","Babies understand partly hidden objects before they search for fully hidden ones."],
+["Mirror and family","In front of a large mirror, point to and name each person: 'There's Mum. There's you!'","Liking the mirror and knowing familiar people are 6-month CDC milestones."],
+["Dropping and watching","Let toys drop from the high chair. Pick them up and name it: 'It fell down!'","Dropping is an early experiment in gravity and in getting a reaction."],
+["Songs with actions","'Row, Row, Row Your Boat', 'Round and Round the Garden', same actions each time.","Action songs link words, rhythm and movement."],
+["Choices","Hold up two toys and let your baby reach for one. Name the chosen one.","Reaching for a wanted toy is a 6-month CDC milestone."],
+["Water play","At bath time pour water from cups and let your baby splash. Always a hand on your baby.","Water play gives new sensations and early lessons in pouring and filling."],
+["Mealtime talk","Name and describe each new food. Watch for closed lips when full.","Closing lips when full is a 6-month CDC milestone; following cues teaches signals work."],
+["Responding to their name","Call your baby's name from beside or behind in a calm voice. Smile when they turn.","Looking when called is a 9-month CDC milestone."],
+["Peekaboo","Hide behind hands or a cloth, then reappear. Let your baby pull the cloth off.","Practises object permanence and anticipation; a 9-month CDC milestone."],
+["Finding hidden toys","While your baby watches, hide a toy fully under a cloth. Start with an edge showing.","Searching for fully hidden objects emerges around 8 months."],
+["Babbling back","Repeat 'ba-ba-ba' and add real words: 'Ba-ba. Ball!'","Repeated syllables are a 9-month CDC milestone and the base for first words."],
+["Gestures","Say 'Up?' with arms out before lifting. Wave bye-bye every time someone leaves.","Lifting arms to be picked up is a 9-month CDC milestone."],
+["Practising goodbyes","Say 'Back soon' when leaving the room and return quickly. Short, warm, consistent.","Separation anxiety often starts around 8 months; predictable returns help."],
+["Container play","A box or basket of safe objects to take out and put back.","Filling and emptying teaches in and out."],
+["Cause-and-effect toys","Pop-up toys, push buttons, stacking cups. Show once, then let your baby try.","Letting them try first builds persistence."],
+["Imitation","Simple actions to copy: clapping, tapping the table, blowing a kiss.","Imitation is a main route to learning from others."],
+["Reading your face","Show a calm, happy face around new things: 'That's OK.' Name feelings on your face.","From about 9 months babies check your face to decide how to react."],
+["Pointing at pictures","Point to and name one picture. Ask 'Where's the dog?' and wait.","Pointing together builds joint attention, which predicts vocabulary."],
+["Everyday routines","Same words and order for bath, meals and bed. Name each step.","Routines help babies understand language in context."],
+["Meeting new people","Introduce new people slowly while your baby sits on your lap. Let them warm up.","Wariness with strangers is a normal 9-month CDC milestone."],
+["Clapping games","Pat-a-cake, 'If You're Happy and You Know It'. Pause before the clap.","Playing pat-a-cake is a 12-month CDC milestone."],
+["Following simple words","Short phrases with a gesture: 'Give me the ball' with your hand out.","Pairing words with gestures connects words to meaning."],
+["Hide and seek","Hide a toy under one of two cups while your baby watches. Swap cups.","Looking for things seen hidden is a 12-month CDC milestone."],
+["Naming people","Same special name for each family member every time. Name people in photos.","Calling a parent by a special name is a 12-month CDC milestone."],
+["Understanding 'no'","Use 'no' sparingly and calmly, then redirect: 'No, hot. Here's your cup.'","Understanding 'no' is a 12-month CDC milestone."],
+["Pointing to ask","When your baby points, name it and respond: 'The bird! Want to see?'","Pointing to share interest appears around 12 months."],
+["Stacking and building","Stacking cups and soft blocks. Build two high and let your baby knock it down.","Stacking teaches size, order and fine control."],
+["Simple pretend","Pretend to drink from a toy cup or talk on a toy phone. Offer it to copy.","Imitating everyday actions is an early step to symbolic thinking."],
+["Shape and fit","A shape sorter with 1–2 large shapes, or a wide jar for posting.","Working out how things fit is early problem-solving."],
+["Talking about the moment","On walks, stop and talk about what your baby looks at. Short sentences.","Talking about their focus builds vocabulary fastest."],
+["Favourite books again","Reread favourites. Pause for your baby to point or make a sound.","Repetition helps babies predict and join in."],
+["Helping","Simple helper jobs: hand me a sock, toy in the basket, wave to the dog.","Being included builds understanding of words and cooperation."],
+["Celebrate and review","Look back through the year together. Sing favourite songs, read the favourite book.","Familiar loved activities are still the best learning. Bring this log to the 12-month check."]];
+const MS=[
+["1–4",1,4,["M:Strong reflexes (grasp, startle, rooting)","M:Brief head lifts on the tummy","C:Calms to your voice","T:Looks at faces 20–30 cm away"]],
+["5–8",5,8,["M:Lifts head on tummy","M:Hands open more","C:First social smile","C:Makes sounds other than crying","T:Follows your face as you move"]],
+["9–13",9,13,["M:Props on forearms","M:Swipes at toys","C:Coos ('ooo', 'aah')","C:Smiles to get your attention","T:Watches own hands"]],
+["14–17",14,17,["M:Holds head steady upright","M:Holds a toy put in the hand","M:Brings hands to mouth","C:Chuckles","C:Turns towards your voice","T:Reaches for things seen"]],
+["18–21",18,21,["M:Rolls tummy to back","M:Pushes up on straight arms","C:Laughs","C:Squeals or blows raspberries","T:Grabs a wanted toy"]],
+["22–26",22,26,["M:Rolls both ways","M:Sits leaning on hands","C:Takes turns making sounds","C:Knows familiar people","T:Passes a toy hand to hand"]],
+["27–30",27,30,["M:Sits alone briefly","M:Commando crawls or rocks on hands and knees","C:Responds to own name","T:Finds a partly hidden toy"]],
+["31–34",31,34,["M:Gets into sitting alone","M:Rakes small food","C:Babbles 'mamama' or 'bababa'","C:Lifts arms to be picked up","T:Looks for a dropped toy","T:Bangs two things together"]],
+["35–39",35,39,["M:Crawls","M:Stands with support","C:Wary of strangers","C:Reacts when you leave","T:Finds a fully hidden toy","T:Enjoys peekaboo"]],
+["40–43",40,43,["M:Pulls to stand","M:Early thumb-finger grasp","C:Waves bye-bye","T:Copies clapping"]],
+["44–47",44,47,["M:Cruises along furniture","M:Squats and stands back up","C:Understands 'no'","C:Plays pat-a-cake","T:Puts objects in a container"]],
+["48–52",48,52,["M:Stands alone briefly","M:First steps","M:Neat pincer grasp","C:Says 'mama' or 'dada' for a parent","C:Points to show you things","T:Simple pretend (drinks from a cup)"]]];
+const CDC=[["2 months","Head up on tummy; moves arms and legs; opens hands briefly","Calms when picked up; smiles back; sounds other than crying; reacts to loud sounds","Watches you move; looks at a toy for several seconds"],["4 months","Head steady when held; holds a toy; swings at toys; hands to mouth; pushes up on forearms","Smiles to get attention; chuckles; coos; makes sounds back; turns to your voice","Opens mouth when hungry; looks at own hands"],["6 months","Rolls tummy to back; straight-arm push-up; leans on hands to sit","Knows familiar people; likes the mirror; laughs; takes turns with sounds; raspberries; squeals","Mouths things; reaches for a wanted toy; closes lips when full"],["9 months","Gets to sitting; sits without support; passes hand to hand; rakes food","Shy with strangers; facial expressions; looks when called; reacts when you leave; peekaboo; 'mamama'; arms up","Looks for dropped things; bangs two things together"],["12 months","Pulls to stand; cruises; drinks from held cup; thumb-finger pick-up","Pat-a-cake; waves; 'mama'/'dada'; understands 'no'","Puts things in a container; looks for hidden things"]];
+const CHECKS=[["c1","1–4 weeks"],["c2","6–8 weeks"],["c3","4 months (some states)"],["c4","6 months"],["c5","12 months"]];
+const TAG={M:"Movement",C:"Social",T:"Thinking"};
+const $=id=>document.getElementById(id);
+const S={weeks:{},ms:{},checks:{},settings:{}};
+let cur=1,db=null,canWrite=true,jumped=false;
+const pad=n=>String(n).padStart(2,"0");
+const wk=n=>S.weeks["w"+pad(n)]||{p:[0,0,0,0,0,0,0],c:[0,0,0,0,0,0,0],note:""};
+try{const s=localStorage.getItem("by-week");if(s)cur=Math.min(52,Math.max(1,+s||1))}catch(e){}
+function store(){try{localStorage.setItem("by-state",JSON.stringify(S))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem("by-state")||"null");if(s){Object.assign(S,s)}}catch(e){}
+const chains={};
+function save(col,id,body){
+  store();if(!db||!canWrite)return;
+  const k=col+"/"+id;
+  chains[k]=(chains[k]||Promise.resolve()).then(()=>db.collection(col).doc(id).set(body)).catch(e=>{
+    if(e&&e.code==="invalid_argument"){canWrite=false;$("status").textContent="You can view this log but not change it. Ask the owner to invite you as an editor."}
+    else $("status").textContent="Couldn't save just now. Your change is kept on this device.";
+  });
+}
+function age(){
+  const b=(S.settings.baby||{}),born=b.born;if(!born)return null;
+  const t=new Date(),today=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()),bd=Date.parse(born+"T00:00:00Z");
+  if(isNaN(bd))return null;
+  const real=Math.floor((today-bd)/864e5),early=+(b.early||0),d=real-early*7;
+  return {real,early,d,wk:d<0?0:Math.floor(d/7)+1,day:d<0?-1:d%7,start:new Date(bd+early*7*864e5)};
+}
+const nowWk=()=>{const a=age();return a&&a.wk>=1&&a.wk<=52?a.wk:0};
+const fmt=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+function bornUI(){
+  const a=age(),box=$("bAge"),b=box.querySelector("b"),sp=box.querySelector("span");
+  const bb=S.settings.baby||{};
+  if(document.activeElement!==$("bDate"))$("bDate").value=bb.born||"";
+  if(document.activeElement!==$("bEarly"))$("bEarly").value=String(bb.early||0);
+  $("toNow").hidden=!(nowWk()&&cur!==nowWk());
+  if(!a){b.textContent="Add your baby's birth date";sp.textContent="The app will highlight the week to be doing now.";return}
+  const wd=Math.floor(Math.max(a.real,0)/7),dd=Math.max(a.real,0)%7;
+  const old=wd+(wd===1?" week":" weeks")+(dd?", "+dd+(dd===1?" day":" days"):"")+" old";
+  if(a.d<0){b.textContent="Week 1 starts "+fmt(a.start);sp.textContent=old+". Using corrected age for "+a.early+" weeks early."}
+  else if(a.wk>52){b.textContent="Past the first year";sp.textContent=old+". Happy first birthday!"}
+  else{b.textContent="Week "+a.wk+", day "+(a.day+1);sp.textContent=old+(a.early?" (corrected age, "+a.early+" weeks early)":"")+". Do the activities for week "+a.wk+"."}
+}
+function ribbon(){
+  const r=$("ribbon");let h="";
+  for(let q=0;q<4;q++){h+=`<div class="rl">${["0–3 mo","3–6 mo","6–9 mo","9–12 mo"][q]}</div>`;
+    for(let i=1;i<=13;i++){const n=q*13+i,w=wk(n),ph=w.p.filter(Boolean).length/7*100,ch=w.c.filter(Boolean).length/7*100;
+      const nw=nowWk(),g=nw?MS.find(x=>nw>=x[1]&&nw<=x[2]):null;
+      h+=`<button class="cell${n===cur?" sel":""}${w.note?" note":""}${n===nw?" now":""}${g&&n>=g[1]&&n<=g[2]&&n!==nw?" win":""}${nw&&n<nw?" past":""}" data-w="${n}" aria-label="Week ${n}"><i style="height:${ph}%"></i><i style="height:${ch}%"></i><span>${n}</span></button>`}}
+  r.innerHTML=h;
+  let d=0;Object.values(S.weeks).forEach(w=>{d+=(w.p||[]).filter(Boolean).length+(w.c||[]).filter(Boolean).length});
+  $("sDays").textContent=d;$("sMs").textContent=Object.values(S.ms).filter(m=>m&&m.done).length;$("sWk").textContent=nowWk()||"–";bornUI();
+}
+function days(el,arr,kind){
+  const a=age(),td=a&&a.wk===cur?a.day:-1;
+  el.innerHTML=arr.map((v,i)=>`<button class="day${i===td?" today":""}" data-k="${kind}" data-i="${i}" aria-pressed="${!!v}" aria-label="Day ${i+1}${i===td?", today":""}">${v?"✓":(i+1)}</button>`).join("");
+}
+function week(){
+  const p=P[cur-1],c=C[cur-1],w=wk(cur),mo=Math.floor((cur-1)/4.345);
+  $("wTitle").textContent="Week "+cur;if(cur===nowWk()){const s=document.createElement("span");s.className="badge";s.textContent="Now";$("wTitle").append(s)}
+  $("wSub").textContent=(mo<1?"Newborn":"About "+mo+(mo===1?" month":" months"))+" · "+(w.p.filter(Boolean).length+w.c.filter(Boolean).length)+" of 14 activity days ticked";
+  $("pF").textContent=p[0];$("pA").textContent=p[1];$("pW").textContent=p[2];
+  $("cF").textContent=c[0];$("cA").textContent=c[1];$("cW").textContent=c[2];
+  days($("pD"),w.p,"p");days($("cD"),w.c,"c");
+  if(document.activeElement!==$("wNote"))$("wNote").value=w.note||"";
+  $("prev").disabled=cur===1;$("next").disabled=cur===52;
+}
+function msView(){
+  let done=0,total=0;const ref=nowWk()||cur;
+  $("mList").innerHTML=MS.map((g,gi)=>{
+    const items=g[3].map((s,ii)=>{const id="m"+gi+"_"+ii,m=S.ms[id]||{},t=s[0];total++;if(m.done)done++;
+      return `<div class="mi"><input type="checkbox" data-m="${id}" id="${id}" ${m.done?"checked":""}><label for="${id}"><span class="tag t${t}">${TAG[t]}</span>${s.slice(2)}</label><input type="date" data-md="${id}" aria-label="Date reached"></div>`}).join("");
+    return `<div class="mw${ref>=g[1]&&ref<=g[2]?" now":""}"><h3>Weeks ${g[0]}<small>${ref>=g[1]&&ref<=g[2]?(nowWk()?"Your baby is here":"You're viewing this"):""}</small></h3>${items}</div>`}).join("");
+  document.querySelectorAll("[data-md]").forEach(el=>{el.value=(S.ms[el.dataset.md]||{}).date||""});
+  $("mBar").style.width=(done/total*100)+"%";
+}
+function notesView(){
+  $("chk").tBodies[0].innerHTML=CHECKS.map(([id,name])=>`<tr><td data-l="Check"><b>${name}</b></td>${["date","weight","length","head","notes"].map(f=>`<td data-l="${f[0].toUpperCase()+f.slice(1)}"><input data-c="${id}" data-f="${f}" ${f==="date"?'type="date"':""} aria-label="${name} ${f}"></td>`).join("")}</tr>`).join("");
+  document.querySelectorAll("[data-c]").forEach(el=>{el.value=(S.checks[el.dataset.c]||{})[el.dataset.f]||""});
+  const list=Object.keys(S.weeks).sort().filter(k=>S.weeks[k].note);
+  const box=$("allNotes");box.innerHTML="";
+  if(!list.length){box.innerHTML='<p style="color:var(--soft)">No notes yet. Add one under This week.</p>';return}
+  list.forEach(k=>{const d=document.createElement("div");d.className="mw";d.style.marginBottom="10px";const h=document.createElement("h3");h.textContent="Week "+(+k.slice(1));const p=document.createElement("p");p.style.margin="0";p.style.whiteSpace="pre-wrap";p.textContent=S.weeks[k].note;d.append(h,p);box.append(d)});
+}
+$("cdc").innerHTML=CDC.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${["Age","Movement","Social","Thinking"][i]}">${i?c:"<b>"+c+"</b>"}</td>`).join("")}</tr>`).join("");
+let tab="week";
+function show(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["week","ms","notes","guide"].forEach(v=>$("v-"+v).hidden=v!==t);render()}
+function render(){ribbon();if(tab==="week")week();if(tab==="ms")msView();if(tab==="notes")notesView()}
+function go(n){cur=Math.min(52,Math.max(1,n));try{localStorage.setItem("by-week",cur)}catch(e){}if(tab!=="week"&&tab!=="ms")show("week");else render()}
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.t)};
+$("ribbon").onclick=e=>{const b=e.target.closest(".cell");if(b)go(+b.dataset.w)};
+$("bEarly").innerHTML=Array.from({length:17},(_,i)=>`<option value="${i}">${i?i:"On time (0)"}</option>`).join("");
+function saveBaby(){const born=$("bDate").value,early=+$("bEarly").value||0;S.settings.baby={born,early};save("settings","baby",S.settings.baby);const n=nowWk();if(n){jumped=true;go(n)}else render()}
+$("bDate").onchange=saveBaby;$("bEarly").onchange=saveBaby;
+$("bornF").onsubmit=e=>e.preventDefault();
+$("toNow").onclick=()=>{const n=nowWk();if(n)go(n)};
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+document.querySelector(".cards").onclick=e=>{const b=e.target.closest(".day");if(!b)return;
+  const id="w"+pad(cur),w=JSON.parse(JSON.stringify(wk(cur)));w[b.dataset.k][+b.dataset.i]=w[b.dataset.k][+b.dataset.i]?0:1;S.weeks[id]=w;save("weeks",id,w);render()};
+let nt;
+$("wNote").oninput=()=>{const id="w"+pad(cur),w=JSON.parse(JSON.stringify(wk(cur)));w.note=$("wNote").value;S.weeks[id]=w;$("wMsg").textContent="Saving…";clearTimeout(nt);nt=setTimeout(()=>{save("weeks",id,w);$("wMsg").textContent="Saved";ribbon()},800)};
+$("mList").onchange=e=>{const el=e.target,id=el.dataset.m||el.dataset.md;if(!id)return;const m=Object.assign({},S.ms[id]||{});
+  if(el.dataset.m){m.done=el.checked;if(el.checked&&!m.date)m.date=new Date().toISOString().slice(0,10)}else{m.date=el.value;if(el.value)m.done=true}
+  S.ms[id]=m;save("milestones",id,m);render()};
+$("chk").onchange=e=>{const el=e.target,id=el.dataset.c;if(!id)return;const c=Object.assign({},S.checks[id]||{});c[el.dataset.f]=el.value;S.checks[id]=c;save("checks",id,c);$("cMsg").textContent="Saved"};
+document.addEventListener("keydown",e=>{if(tab!=="week"||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==="ArrowLeft")go(cur-1);if(e.key==="ArrowRight")go(cur+1)});
+if(nowWk()){cur=nowWk();jumped=true}
+render();
+(async()=>{
+  try{db=window.claude&&window.claude.use?await window.claude.use("db"):null}catch(e){db=null}
+  if(!db){$("status").textContent="Saved on this phone. Works offline.";return}
+  const user=await window.claude.use("user").catch(()=>null);
+  const cw=user?await user.can("data.write").catch(()=>null):null;if(cw===false){canWrite=false;$("status").textContent="View only. Ask the owner to invite you as an editor to tick things off."}
+  const t=setTimeout(()=>{$("status").textContent="Can't reach the shared log yet; showing what this device has."},10000);
+  const map={weeks:"weeks",milestones:"ms",checks:"checks",settings:"settings"};
+  Object.keys(map).forEach(col=>db.collection(col).onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(t);if(canWrite)$("status").textContent="Shared log, synced live between parents."}
+    const o={};snap.docs.forEach(d=>{o[d.id]=d.data()});
+    if(snap.empty&&!snap.metadata.fromCache&&Object.keys(S[map[col]]).length&&canWrite){Object.entries(S[map[col]]).forEach(([id,b])=>save(col,id,b));return}
+    S[map[col]]=o;store();
+    if(col==="settings"&&!jumped&&nowWk()){jumped=true;cur=nowWk()}
+    render();
+  },()=>{clearTimeout(t);$("status").textContent="Shared log unavailable; saving on this device."}));
+})();
+}
+</script>
+
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
